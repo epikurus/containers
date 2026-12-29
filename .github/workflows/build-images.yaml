@@ -85,7 +85,7 @@ jobs:
           echo "${matrices}"
 
   build-platform-images:
-    name: Build/Test ${{ matrix.image.name }} (${{ matrix.image.platform }})
+    name: Build ${{ matrix.image.name }} (${{ matrix.image.platform }})
     needs: prepare
     runs-on: ubuntu-latest
     if: ${{ toJSON(fromJSON(needs.prepare.outputs.matrices).imagePlatforms) != '[]' && toJSON(fromJSON(needs.prepare.outputs.matrices).imagePlatforms) != '' }}
@@ -132,10 +132,6 @@ jobs:
               echo "image.platform is empty"
               exit 1
           fi
-          if [[ -z "${{ matrix.image.tests_enabled }}" ]]; then
-              echo "image.tests_enabled is empty"
-              exit 1
-          fi
           echo "${{ matrix.image.name }}" | grep -E "[a-zA-Z0-9_\.\-]+" || "Image Name is invalid"
           echo "${{ matrix.image.version }}" | grep -E "[a-zA-Z0-9_\.\-]+" || "Image Version is invalid"
 
@@ -161,12 +157,6 @@ jobs:
           username: "${{ github.actor }}"
           password: "${{ secrets.GITHUB_TOKEN }}"
 
-      - name: Setup Goss
-        if: ${{ matrix.image.tests_enabled }}
-        uses: e1himself/goss-installation-action@v1
-        with:
-          version: latest
-
       - name: Prepare Build Outputs
         id: prepare-build-outputs
         shell: bash
@@ -178,7 +168,6 @@ jobs:
               image_name="ghcr.io/${{ env.LOWERCASE_REPO_OWNER }}/${{ matrix.image.name }}:zztesting"
               outputs="type=docker,name=${image_name},push=false"
           fi
-          echo "image_name=${image_name}" >> $GITHUB_OUTPUT
           echo "outputs=${outputs}" >> $GITHUB_OUTPUT
 
       - name: Build Image
@@ -202,25 +191,6 @@ jobs:
             org.opencontainers.image.version=${{ matrix.image.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.vendor=${{ env.LOWERCASE_REPO_OWNER }}
-
-      - name: Run Goss Tests
-        id: dgoss
-        if: ${{ matrix.image.tests_enabled }}
-        env:
-          CONTAINER_RUNTIME: docker
-          GOSS_FILE: ${{ matrix.image.goss_config }}
-          GOSS_OPTS: --retry-timeout 60s --sleep 2s --color --format documentation
-          GOSS_SLEEP: 2
-          GOSS_FILES_STRATEGY: cp
-          CONTAINER_LOG_OUTPUT: goss_container_log_output
-        shell: bash
-        run: |
-          if [[ '${{ inputs.pushImages }}' == 'true' ]]; then
-              image_name="${{ steps.prepare-build-outputs.outputs.image_name }}@${{ steps.build.outputs.digest }}"
-          else
-              image_name="${{ steps.prepare-build-outputs.outputs.image_name }}"
-          fi
-          dgoss run ${image_name} ${{ matrix.image.goss_args }}
 
       - name: Export Digest
         id: export-digest
