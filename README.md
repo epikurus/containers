@@ -75,16 +75,16 @@ Container | Channel | Image | Latest Tags
 
 ## Contributing
 
-1. Install [Docker](https://docs.docker.com/get-docker/), [Taskfile](https://taskfile.dev/) & [Cuelang](https://cuelang.org/)
+1. Install Docker with Buildx, GNU Make, CUE, curl, and jq
 2. Get familiar with the structure of the repositroy
 3. Find a similar application in the apps directory
 4. Copy & Paste an application and update the directory name
-5. Update `metadata.json`, `Dockerfile`, `ci/latest.sh`, `ci/goss.yaml` and make it suit the application build
+5. Update `metadata.json` or `metadata.yaml`, `Dockerfile`, `ci/latest.sh`, and `ci/goss.yaml` for the application
 6. Include any additional files if required
-7. Use Taskfile to build and test your image
+7. Use Make to build and test your image
 
-    ```ruby
-    task APP=sonarr CHANNEL=main test
+    ```sh
+    make test APP=alpine CHANNEL=3.19 BASE=true
     ```
 
 ### Automated tags
