@@ -1,4 +1,4 @@
-FROM ghcr.io/epikurus/ubuntu:jammy-20260627
+FROM ghcr.io/epikurus/ubuntu:jammy-20261214.1
 
 ARG TARGETPLATFORM
 ARG VERSION
